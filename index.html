@@ -1,132 +1,1348 @@
 <!DOCTYPE html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity WebGL Player | {{{ PRODUCT_NAME }}}</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
-  </head>
-  <body>
-    <div id="unity-container" class="unity-desktop">
-      <canvas id="unity-canvas" width={{{ WIDTH }}} height={{{ HEIGHT }}}></canvas>
-      <div id="unity-loading-bar">
-        <div id="unity-logo"></div>
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ethical Telescope: Interactive Learning Module</title>
+    <style>
+        :root {
+            --primary: #2c5282;
+            --secondary: #4299e1;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #f56565;
+            --background: #f7fafc;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --text-light: #718096;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--background);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .progress-container {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: var(--border);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--success));
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .module {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .module.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .module h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid var(--secondary);
+            padding-bottom: 10px;
+        }
+
+        .module h3 {
+            color: var(--primary);
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .learning-objective {
+            background: #ebf8ff;
+            border-left: 4px solid var(--secondary);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .reading-connection {
+            background: #fef5e7;
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .reading-connection::before {
+            content: "📖 Reading Connection: ";
+            font-weight: bold;
+            color: var(--warning);
+        }
+
+        .simulation-area {
+            background: #f7fafc;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        #schellingGrid {
+            display: grid;
+            gap: 2px;
+            margin: 20px auto;
+            width: fit-content;
+            background: var(--border);
+            padding: 2px;
+            border-radius: 4px;
+        }
+
+        .cell {
+            width: 20px;
+            height: 20px;
+            border-radius: 2px;
+            transition: background-color 0.3s;
+        }
+
+        .cell.empty {
+            background: white;
+        }
+
+        .cell.red {
+            background: #fc8181;
+        }
+
+        .cell.blue {
+            background: #63b3ed;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            align-items: center;
+        }
+
+        .control-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--border);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--secondary);
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--secondary);
+            cursor: pointer;
+            border: none;
+        }
+
+        .value-display {
+            font-size: 1.2em;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        button {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: var(--text-light);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button.primary {
+            background: var(--primary);
+        }
+
+        button.success {
+            background: var(--success);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .question {
+            background: #f0fff4;
+            border-left: 4px solid var(--success);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .question-prompt {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: var(--secondary);
+            background: #ebf8ff;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #c6f6d5;
+            border: 2px solid var(--success);
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background: #fed7d7;
+            border: 2px solid var(--danger);
+            display: block;
+        }
+
+        .cone-visualization {
+            position: relative;
+            height: 300px;
+            background: linear-gradient(to bottom, #ebf8ff 0%, #f7fafc 100%);
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .trajectory {
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            opacity: 0.3;
+        }
+
+        .key-concept {
+            background: #e6fffa;
+            border-left: 4px solid #38b2ac;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .key-concept-title {
+            font-weight: bold;
+            color: #234e52;
+            margin-bottom: 8px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+
+        .checkpoint {
+            background: #fff5f5;
+            border: 2px solid var(--danger);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .checkpoint-title {
+            font-weight: bold;
+            color: var(--danger);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 1em;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        .completed-module {
+            background: #c6f6d5;
+            padding: 10px 15px;
+            border-radius: 6px;
+            display: inline-block;
+            margin: 5px;
+            font-size: 0.9em;
+        }
+
+        .skip-info {
+            background: #fef5e7;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--warning);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            header h1 {
+                font-size: 1.5em;
+            }
+
+            .module {
+                padding: 20px;
+            }
+
+            .cell {
+                width: 15px;
+                height: 15px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+        }
+
+        /* Accessibility enhancements */
+        :focus {
+            outline: 3px solid var(--secondary);
+            outline-offset: 2px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0,0,0,0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --border: #000000;
+            }
+            
+            button {
+                border: 2px solid currentColor;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header role="banner">
+            <h1>The Ethical Telescope</h1>
+            <p>Emergence, Uncertainty, and Design in Modern Ethics</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Interactive Learning Module • 60-75 Minutes</p>
+        </header>
+
+        <div class="progress-container" role="region" aria-label="Learning progress">
+            <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Overall progress">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+            <div id="completedModules" aria-live="polite"></div>
         </div>
-      </div>
-      <div id="unity-warning"> </div>
-      <div id="unity-footer">
-        <div id="unity-webgl-logo"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">{{{ PRODUCT_NAME }}}</div>
-      </div>
+
+        <!-- Module 0: Introduction -->
+        <section class="module active" id="module0" role="region" aria-labelledby="module0-title">
+            <h2 id="module0-title">Welcome: The Limits of Visibility</h2>
+            
+            <div class="skip-info" role="note">
+                <strong>📚 Missed Class?</strong> This interactive module will guide you through the key concepts from "The Ethical Telescope" reading. You can complete it at your own pace. Each section includes checkpoints to ensure you understand before moving forward.
+            </div>
+
+            <div class="learning-objective" role="note">
+                <strong>Learning Objective:</strong> Understand how the limits of what we can see dictate the scope of what we're responsible for—and why traditional "naked eye" ethics fails in complex systems.
+            </div>
+
+            <p>In 1609, Galileo turned a telescope toward Jupiter and observed moons orbiting it. This observation didn't change physics—the moons had always been there. But it <strong>changed human visibility</strong>, and that changed everything about how we understood the universe.</p>
+
+            <div class="key-concept">
+                <div class="key-concept-title">Core Principle</div>
+                The limits of visibility dictate the scope of responsibility.
+            </div>
+
+            <p>For thousands of years, ethics was calibrated to the "naked eye"—face-to-face interactions where you could see the direct results of your actions. Did <em>you</em> lie? Did <em>you</em> steal? Did <em>you</em> harm someone?</p>
+
+            <p>But we don't live in a naked-eye world anymore. We live in complex systems where harm often emerges from millions of small, seemingly benign choices interacting with each other. Just as Galileo needed a telescope to see the true mechanics of the solar system, <strong>we need new instruments to perceive modern moral failure</strong>.</p>
+
+            <div class="reading-connection">
+                Review the Introduction section of your reading (pages 1-2) for Galileo's full story and why it matters for ethics.
+            </div>
+
+            <div class="checkpoint">
+                <div class="checkpoint-title">✓ Check Your Understanding</div>
+                <p><strong>Before we continue:</strong> In your own words, what does "the limits of visibility dictate the scope of responsibility" mean? Think of one example from your own life where you couldn't see the full effects of your choices.</p>
+                <textarea id="checkpoint0" aria-label="Your response to the checkpoint question" placeholder="Type your reflection here..."></textarea>
+            </div>
+
+            <div class="navigation">
+                <button disabled aria-label="No previous module">← Previous</button>
+                <button onclick="nextModule()" class="primary" aria-label="Continue to Module 1">Next: Emergent Failure →</button>
+            </div>
+        </section>
+
+        <!-- Module 1: Schelling Segregation -->
+        <section class="module" id="module1" role="region" aria-labelledby="module1-title">
+            <h2 id="module1-title">Part I: The Illusion of Malice</h2>
+            
+            <div class="learning-objective" role="note">
+                <strong>Learning Objective:</strong> Understand how systems of rational, tolerant people can still produce catastrophic, immoral outcomes—and why blaming individuals misses the point.
+            </div>
+
+            <h3>The Schelling Segregation Model</h3>
+
+            <p>In the late 1960s, economist Thomas Schelling asked a provocative question: What if people aren't deeply racist, but neighborhoods still end up completely segregated?</p>
+
+            <p>He created a simple model using a checkerboard and coins. Imagine agents (Red and Blue) who have <strong>mild preferences</strong>—they're happy to be in the minority, they just don't want to be <em>completely</em> outnumbered. For example, an agent might be content if just 30% of their neighbors are like them.</p>
+
+            <div class="key-concept">
+                <div class="key-concept-title">Key Question</div>
+                If everyone is willing to be a minority (70% different neighbors is fine), what happens to the neighborhood over time?
+            </div>
+
+            <p><strong>The shocking answer:</strong> The system rapidly self-organizes into <em>total segregation</em>. Neighborhoods become 80-90% one type. No individual wanted this. There's no villain. Yet the outcome is functionally identical to a system designed by a segregationist.</p>
+
+            <div class="reading-connection">
+                Review "The Illusion of Malice" section (pages 2-3) for Schelling's original research and why this won the Nobel Prize.
+            </div>
+
+            <h3>Experience It Yourself: Interactive Simulation</h3>
+
+            <div class="simulation-area" role="application" aria-label="Schelling segregation simulation">
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="preferenceSlider">
+                            Similarity Preference: <span class="value-display" id="preferenceValue">30%</span>
+                        </label>
+                        <input type="range" id="preferenceSlider" min="0" max="80" value="30" step="5"
+                               aria-label="Similarity preference percentage"
+                               aria-describedby="preferenceHelp">
+                        <div id="preferenceHelp" class="sr-only">Adjust how similar neighbors each agent prefers. Lower values mean more tolerance for diversity.</div>
+                    </div>
+                    <div class="control-group">
+                        <label for="emptySlider">
+                            Empty Spaces: <span class="value-display" id="emptyValue">20%</span>
+                        </label>
+                        <input type="range" id="emptySlider" min="5" max="50" value="20" step="5"
+                               aria-label="Percentage of empty spaces"
+                               aria-describedby="emptyHelp">
+                        <div id="emptyHelp" class="sr-only">Adjust the percentage of available housing. More empty spaces mean more movement freedom.</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 20px 0;">
+                    <button onclick="initializeGrid()" aria-label="Reset simulation to initial random state">Reset</button>
+                    <button onclick="runOneStep()" class="primary" aria-label="Run one simulation step">Step Forward</button>
+                    <button onclick="runSimulation()" class="success" id="runBtn" aria-label="Run simulation automatically until stable">Run Simulation</button>
+                </div>
+
+                <div id="schellingGrid" role="img" aria-label="Schelling segregation grid showing agent positions"></div>
+
+                <div class="stats" role="region" aria-label="Simulation statistics">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statSteps" aria-label="Steps taken">0</div>
+                        <div class="stat-label">Steps</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statSegregation" aria-label="Segregation percentage">0%</div>
+                        <div class="stat-label">Segregation</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statUnhappy" aria-label="Unhappy agents percentage">0%</div>
+                        <div class="stat-label">Unhappy</div>
+                    </div>
+                </div>
+
+                <div role="status" aria-live="polite" aria-atomic="true" class="sr-only" id="simStatus"></div>
+            </div>
+
+            <h3>Experiment and Observe</h3>
+
+            <div class="question">
+                <div class="question-prompt">Try this experiment:</div>
+                <ol>
+                    <li>Set preference to 30% (quite tolerant)</li>
+                    <li>Click "Run Simulation"</li>
+                    <li>Watch what happens to segregation</li>
+                    <li>Now try 50% preference</li>
+                    <li>Then try 10% preference</li>
+                </ol>
+            </div>
+
+            <div class="checkpoint">
+                <div class="checkpoint-title">✓ Check Your Understanding</div>
+                <p><strong>What did you observe?</strong> At what preference level does segregation emerge? What does this tell you about the relationship between individual tolerance and system outcomes?</p>
+                <textarea id="checkpoint1" aria-label="Your observations from the simulation" placeholder="Describe what you observed..."></textarea>
+            </div>
+
+            <div class="key-concept">
+                <div class="key-concept-title">The Revolutionary Insight</div>
+                Responsibility is distributed in the <strong>architecture of choice</strong>, not merely in the hearts of the choosers. To fix segregation, you can't just preach tolerance—you must redesign the system itself.
+            </div>
+
+            <div class="reading-connection">
+                Connect this to "Part I: The Illusion of Malice" (pages 2-3). The reading explains why Schelling's discovery changed how we think about social policy.
+            </div>
+
+            <div class="navigation">
+                <button onclick="prevModule()" aria-label="Return to Introduction">← Previous</button>
+                <button onclick="nextModule()" class="primary" aria-label="Continue to Module 2">Next: Ethics of Uncertainty →</button>
+            </div>
+        </section>
+
+        <!-- Module 2: Ensemble Ethics -->
+        <section class="module" id="module2" role="region" aria-labelledby="module2-title">
+            <h2 id="module2-title">Part II: The Ethics of Uncertainty</h2>
+            
+            <div class="learning-objective" role="note">
+                <strong>Learning Objective:</strong> Understand why demanding precise predictions in complex systems is morally irresponsible, and how "ensemble thinking" offers a better approach.
+            </div>
+
+            <p>After seeing how systems can spiral into unintended consequences, the natural response is: "We just need better predictions!" But in complex systems—climate, economy, society—<strong>precise prediction is mathematically impossible</strong>.</p>
+
+            <h3>The Butterfly Effect and False Certainty</h3>
+
+            <p>Small measurement errors grow exponentially over time. A microscopic difference in starting conditions can lead to completely different outcomes. This is the famous "Butterfly Effect"—a butterfly flapping its wings in Brazil might influence a tornado in Texas.</p>
+
+            <div class="key-concept">
+                <div class="key-concept-title">The Trap</div>
+                Basing ethical policy on a single "best guess" model isn't just scientifically wrong—it's <strong>morally irresponsible</strong>. It builds brittle plans on false certainty.
+            </div>
+
+            <h3>The Cone of Uncertainty</h3>
+
+            <p>Climate physicist Tim Palmer pioneered "Ensemble Forecasting." Instead of one prediction, run <em>thousands</em> of simulations with slightly different starting data. This creates a "Cone of Uncertainty"—not what <em>will</em> happen, but what <em>could</em> happen.</p>
+
+            <div class="cone-visualization" role="img" aria-label="Visualization of the cone of uncertainty">
+                <div id="coneTrajectories"></div>
+            </div>
+
+            <div class="key-concept">
+                <div class="key-concept-title">Paradigm Shift</div>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li><strong>Traditional Ethics:</strong> "What's the right thing to do given Outcome X?"</li>
+                    <li><strong>Ensemble Ethics:</strong> "What's the robust thing to do given Outcomes A through Z?"</li>
+                </ul>
+            </div>
+
+            <p>This shifts the moral imperative from <strong>Prediction</strong> to <strong>Anticipation</strong>. We're no longer optimizing for a specific future—we're doing <strong>Defensive Design</strong> that prevents catastrophe across the widest range of scenarios.</p>
+
+            <div class="reading-connection">
+                Review "Part II: The Ethics of Uncertainty" (pages 3-4) for Tim Palmer's work and why ensemble forecasting matters for moral decision-making.
+            </div>
+
+            <h3>Agent-Based Modeling</h3>
+
+            <p>Complexity scientist Doyne Farmer advocates for Agent-Based Models (ABMs) to test policies before implementing them. Instead of top-down equations, ABMs simulate society from the bottom up—millions of individual agents, each with limited information and local goals.</p>
+
+            <p>This transforms the computer into a <strong>moral laboratory</strong>. We can see if a policy triggers "Schelling-style" collapse before it happens in reality.</p>
+
+            <div class="question">
+                <div class="question-prompt">Consider this scenario:</div>
+                <p>A city wants to implement a new housing policy. Traditional approach: economic models predict it will work. Ensemble approach: run 1,000 simulations with different assumptions. 800 show success, but 200 show catastrophic gentrification that displaces thousands.</p>
+                <p><strong>Question:</strong> Which approach is more ethical?</p>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q2" value="a">
+                        The traditional approach—it's more efficient and predictions are usually right
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="b" data-correct="true">
+                        The ensemble approach—we have a moral duty to anticipate catastrophic failure modes
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q2" value="c">
+                        Neither—we should just avoid making policy changes
+                    </label>
+                </div>
+                <button onclick="checkAnswer('q2', 'feedback2')" style="margin-top: 10px;">Check Answer</button>
+                <div id="feedback2" class="feedback"></div>
+            </div>
+
+            <div class="checkpoint">
+                <div class="checkpoint-title">✓ Check Your Understanding</div>
+                <p>Think of a major decision you're facing (choosing a major, taking a job, making a big purchase). How would "ensemble thinking" change your approach? What are the different possible futures you should consider?</p>
+                <textarea id="checkpoint2" aria-label="Your application of ensemble thinking" placeholder="Describe how you would apply ensemble thinking..."></textarea>
+            </div>
+
+            <div class="navigation">
+                <button onclick="prevModule()" aria-label="Return to Module 1">← Previous</button>
+                <button onclick="nextModule()" class="primary" aria-label="Continue to Module 3">Next: Biology of Agency →</button>
+            </div>
+        </section>
+
+        <!-- Module 3: Biology of Agency -->
+        <section class="module" id="module3" role="region" aria-labelledby="module3-title">
+            <h2 id="module3-title">Part III: The Biology of Agency</h2>
+            
+            <div class="learning-objective" role="note">
+                <strong>Learning Objective:</strong> Understand that moral agency isn't a mystical soul-property but a physical state requiring biological maintenance—and what happens when that maintenance fails.
+            </div>
+
+            <p>We've examined macro-structures of society. Now we turn the telescope inward. Just as we construct social systems, <strong>biology constructs the agent itself</strong>. The assumption that "the Self" is stable and monolithic dissolves under magnification.</p>
+
+            <h3>Xenobots and Misaligned Goals</h3>
+
+            <p>Developmental biologist Michael Levin demonstrates that cells aren't passive building blocks—they're <strong>problem-solving agents</strong> that coordinate via bioelectric networks. His lab creates "Xenobots"—novel living organisms designed on computers and built from frog skin cells.</p>
+
+            <p>These creatures exhibit agency: they explore, self-repair, and cooperate. But here's the critical insight:</p>
+
+            <div class="key-concept">
+                <div class="key-concept-title">The Cancer Lesson</div>
+                In a healthy body, individual cells submit to the collective goal of the organism. When bioelectric communication breaks down, cells revert to their unicellular imperatives: grow and reproduce without regard for the whole. <strong>We call this cancer.</strong>
+            </div>
+
+            <p>Cancer isn't "evil"—it's a <strong>system error</strong>. It's agency expressed at the wrong level of abstraction. When the goals of the subsystem (the cell / the individual) decouple from the welfare of the supersystem (the body / society), destruction emerges.</p>
+
+            <div class="reading-connection">
+                Review "Part III: The Biology of Agency" (pages 4-5) for Michael Levin's Xenobot research and what it reveals about collective goal alignment.
+            </div>
+
+            <h3>Clinical Fragility: The Pellagra Case</h3>
+
+            <p>Perhaps the most unsettling insight: <strong>moral reasoning itself is physically fragile</strong>. We treat "free will" and "moral character" as non-physical—qualities of the soul. The data suggests otherwise.</p>
+
+            <p>Consider Pellagra, a disease from niacin (Vitamin B3) deficiency. In the early 20th century, entire populations in the American South suffered from this condition.</p>
+
+            <p>Niacin is critical for producing ATP (cellular energy). When the brain is energy-starved, it prioritizes basic functions over expensive cognitive ones. <strong>The first faculties to degrade are moral faculties:</strong> judgment, impulse control, long-term planning, emotional regulation.</p>
+
+            <div class="key-concept">
+                <div class="key-concept-title">The Sapolsky Limit</div>
+                The threshold of biological stress beyond which "moral choice" becomes physically impossible. Patients with Pellagra were institutionalized for "moral insanity" when they were actually suffering from metabolic brownout—their brains literally lacked the wattage to sustain ethical thought.
+            </div>
+
+            <div class="question">
+                <div class="question-prompt">Critical Thinking:</div>
+                <p>If moral agency requires biological capacity, what are the implications for:</p>
+                <div class="options">
+                    <label class="option">
+                        <input type="checkbox" name="q3a" value="justice">
+                        Criminal justice—can we punish people whose brains lack the capacity for impulse control?
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="q3b" value="workplace">
+                        Workplace ethics—are employers responsible for maintaining workers' biological capacity?
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="q3c" value="education">
+                        Education—should schools teach students to protect their cognitive capacity?
+                    </label>
+                </div>
+                <p style="margin-top: 15px; font-size: 0.9em; color: var(--text-light);">
+                    <em>Hint: The answer is probably "all of the above"—these implications are profound and far-reaching.</em>
+                </p>
+            </div>
+
+            <h3>Prions and Idea Pathogens</h3>
+
+            <p>Agency requires not just energy, but <strong>coherent structure</strong>. Prion diseases offer a terrifying analog for information corruption. A prion is a protein with the correct chemistry but the <em>wrong shape</em>. It corrupts other proteins it touches, dissolving brain structure.</p>
+
+            <p>This is a physical manifestation of an "Idea Pathogen." If the informational structure of a system is corrupted by misfolded data—disinformation, deep fakes, radicalizing algorithms—<strong>the system loses its ability to process reality</strong>.</p>
+
+            <div class="key-concept">
+                <div class="key-concept-title">Cognitive Flexibility</div>
+                The ability to update beliefs in response to new evidence. Without this capacity, agency becomes rigid. <strong>A rigid agent cannot be a moral agent.</strong>
+            </div>
+
+            <div class="reading-connection">
+                Review "Part IV: Clinical Fragility and the Thermodynamics of Will" (pages 5-6) for the full Pellagra case study and prion disease analogy.
+            </div>
+
+            <div class="checkpoint">
+                <div class="checkpoint-title">✓ Check Your Understanding</div>
+                <p>Think about your own life. Are there times when you're "below the Sapolsky Limit"—so stressed, tired, or depleted that you can't make good decisions? What systems or structures put you in that state?</p>
+                <textarea id="checkpoint3" aria-label="Your reflection on biological capacity" placeholder="Reflect on your own experience..."></textarea>
+            </div>
+
+            <div class="navigation">
+                <button onclick="prevModule()" aria-label="Return to Module 2">← Previous</button>
+                <button onclick="nextModule()" class="primary" aria-label="Continue to Module 4">Next: Ethical Triangulation →</button>
+            </div>
+        </section>
+
+        <!-- Module 4: Ethical Triangulation -->
+        <section class="module" id="module4" role="region" aria-labelledby="module4-title">
+            <h2 id="module4-title">Part V: Ethical Triangulation</h2>
+            
+            <div class="learning-objective" role="note">
+                <strong>Learning Objective:</strong> Learn how to use multiple ethical frameworks as complementary diagnostic tools rather than competing philosophies.
+            </div>
+
+            <p>Traditional ethics is often taught as a competition: Virtue Ethics vs. Utilitarianism vs. Deontology vs. Care Ethics. The systems view suggests we stop treating them as competitors and start using them as <strong>complementary lenses</strong>—different instruments in our Ethical Telescope.</p>
+
+            <p>Each lens checks for a different type of system failure:</p>
+
+            <h3>1. Virtue Ethics: The Capacity Check</h3>
+            <div style="background: #f0fff4; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                <p><strong>Traditional:</strong> Did the agent act with good character?</p>
+                <p><strong>Systemic:</strong> Is the agent chemically and structurally <em>capable</em> of acting well? Are they below the Sapolsky Limit?</p>
+                <p style="margin-top: 10px; font-style: italic;">If we design a gig-economy workplace that keeps workers in chronic sleep deprivation and cortisol overdrive, we are designing a system that physically precludes virtue.</p>
+            </div>
+
+            <h3>2. Consequentialism: The Robustness Check</h3>
+            <div style="background: #ebf8ff; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                <p><strong>Traditional:</strong> Did the action produce the best outcome?</p>
+                <p><strong>Systemic:</strong> Is the expected outcome <em>robust</em> across the Cone of Uncertainty?</p>
+                <p style="margin-top: 10px; font-style: italic;">Using ensemble forecasting, we judge an action not by its optimal success but by its catastrophic failure modes. Ethical design maximizes resilience, not just profit.</p>
+            </div>
+
+            <h3>3. Deontology: The Architecture Check</h3>
+            <div style="background: #fef5e7; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                <p><strong>Traditional:</strong> Did we follow the moral rules?</p>
+                <p><strong>Systemic:</strong> Do the rules of the system prevent emergent failure?</p>
+                <p style="margin-top: 10px; font-style: italic;">Using the Schelling insight, we ask if the "rules of the game" (incentives, algorithms, zoning laws) inherently drive segregation or harm, regardless of individual intent.</p>
+            </div>
+
+            <h3>4. Ethics of Care: The Maintenance Check</h3>
+            <div style="background: #fff5f5; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                <p><strong>Traditional:</strong> Did we show compassion?</p>
+                <p><strong>Systemic:</strong> Are we maintaining the substrate?</p>
+                <p style="margin-top: 10px; font-style: italic;">This is the lesson of Levin and the Prions. Our primary ethical duty is to nurture the biological and informational conditions that allow agency to exist.</p>
+            </div>
+
+            <div class="reading-connection">
+                Review "Part V: Ethical Triangulation" (pages 6-7) for how these frameworks work together to diagnose different types of system failure.
+            </div>
+
+            <div class="question">
+                <div class="question-prompt">Application Exercise:</div>
+                <p>Consider this scenario: A hospital reduces nursing staff to cut costs. Patient outcomes worsen and nurses experience burnout.</p>
+                <p><strong>Which ethical lens reveals which problem?</strong></p>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="q4" value="a">
+                        Virtue Ethics only—the hospital lacks compassionate leadership
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q4" value="b">
+                        Consequentialism only—the outcomes are bad
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q4" value="c" data-correct="true">
+                        All four lenses reveal different failures: capacity (nurses can't function), robustness (system fragile to stress), architecture (profit incentives cause harm), maintenance (biological capacity depleted)
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="q4" value="d">
+                        None—this is just a business decision
+                    </label>
+                </div>
+                <button onclick="checkAnswer('q4', 'feedback4')" style="margin-top: 10px;">Check Answer</button>
+                <div id="feedback4" class="feedback"></div>
+            </div>
+
+            <div class="checkpoint">
+                <div class="checkpoint-title">✓ Check Your Understanding</div>
+                <p>Choose a real ethical problem you've encountered. Apply all four lenses. What does each one reveal that the others miss?</p>
+                <textarea id="checkpoint4" aria-label="Your triangulation analysis" placeholder="Analyze your chosen problem through all four lenses..."></textarea>
+            </div>
+
+            <div class="navigation">
+                <button onclick="prevModule()" aria-label="Return to Module 3">← Previous</button>
+                <button onclick="nextModule()" class="primary" aria-label="Continue to Conclusion">Next: Conclusion →</button>
+            </div>
+        </section>
+
+        <!-- Module 5: Conclusion -->
+        <section class="module" id="module5" role="region" aria-labelledby="module5-title">
+            <h2 id="module5-title">Conclusion: Designing the Moral Commonwealth</h2>
+            
+            <div class="learning-objective" role="note">
+                <strong>Learning Objective:</strong> Synthesize all concepts and understand your role as an architect of systems that enable—or prevent—moral behavior.
+            </div>
+
+            <p>The shift from the naked eye to the Ethical Telescope changes what it means to be a "good person." <strong>It is no longer enough to have good intentions.</strong> We are the architects of the systems that design us.</p>
+
+            <div class="key-concept">
+                <div class="key-concept-title">The Core Insight</div>
+                Moral failure is a system design flaw. The task of the 21st century is not merely to preach goodness, but to construct the Coherent Information Blueprints—the laws, the code, the institutions—that make goodness thermodynamically and structurally possible.
+            </div>
+
+            <h3>Three Levels of Responsibility</h3>
+
+            <ol style="line-height: 1.8; margin: 20px 0;">
+                <li><strong>Individual Level:</strong> Protect your own biological capacity to think clearly. This is not selfish—it's the foundation for everything else. (Virtue Ethics / Care Ethics)</li>
+                
+                <li><strong>Interpersonal Level:</strong> Recognize when others are below the Sapolsky Limit. Don't demand moral perfection from people who lack the capacity. Create spaces for restoration. (Care Ethics / Virtue Ethics)</li>
+                
+                <li><strong>Systemic Level:</strong> Question the architecture. When you see bad outcomes, ask: "Is this emergent failure? Is this system robust? Does this system maintain human agency?" Design better systems. (Deontology / Consequentialism)</li>
+            </ol>
+
+            <h3>Practical Implications</h3>
+
+            <p>If we build social media algorithms that amplify outrage, we are feeding the collective mind "prions" that degrade structural coherence.</p>
+
+            <p>If we build economic systems that rely on worker exhaustion, we are inducing a societal Pellagra that erodes moral capacity.</p>
+
+            <p>If we build housing markets with perverse incentives, we create Schelling-style segregation that no individual chose.</p>
+
+            <div class="reading-connection">
+                Review "Conclusion: Designing the Moral Commonwealth" (pages 7-8) for the full synthesis and discussion questions.
+            </div>
+
+            <h3>Your Role</h3>
+
+            <p>You will enter workplaces, communities, and institutions. You will face pressure to "just follow orders" or "hit the numbers." The Ethical Telescope gives you the language to say:</p>
+
+            <div style="background: #e6fffa; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #38b2ac;">
+                <p style="font-style: italic;">"This system is designed to prevent moral behavior. This isn't about individual character—it's about system architecture. We need to redesign the incentives."</p>
+            </div>
+
+            <h3>Discussion Questions (from your reading)</h3>
+
+            <div class="checkpoint">
+                <div class="checkpoint-title">✓ Final Reflection</div>
+                <p>Choose one of these questions to reflect on:</p>
+                <ol style="margin: 15px 0 15px 20px;">
+                    <li>Can you identify a "Schelling Point" in your own life—where you and others are making reasonable individual choices that lead to a collective outcome nobody wants?</li>
+                    <li>How does the concept of "metabolic budget" change your view of criminal justice or workplace management?</li>
+                    <li>If AI agents are "Xenobots" of a different kind, what "misaligned goals" are we currently programming into them?</li>
+                </ol>
+                <textarea id="checkpointFinal" aria-label="Your final reflection" placeholder="Choose a question and write your reflection..." style="min-height: 150px;"></textarea>
+            </div>
+
+            <div style="background: #c6f6d5; padding: 20px; border-radius: 8px; margin: 30px 0; text-align: center;">
+                <h3 style="margin-bottom: 10px;">🎓 Module Complete!</h3>
+                <p>You've completed the Ethical Telescope interactive module. Review your checkpoint responses and bring any questions to class.</p>
+                <button onclick="downloadResponses()" class="success" style="margin-top: 15px;">
+                    📥 Download Your Responses
+                </button>
+            </div>
+
+            <div class="navigation">
+                <button onclick="prevModule()" aria-label="Return to Module 4">← Previous</button>
+                <button onclick="location.reload()" class="primary" aria-label="Restart from beginning">↻ Start Over</button>
+            </div>
+        </section>
     </div>
+
     <script>
-      var container = document.querySelector("#unity-container");
-      var canvas = document.querySelector("#unity-canvas");
-      var loadingBar = document.querySelector("#unity-loading-bar");
-      var progressBarFull = document.querySelector("#unity-progress-bar-full");
-      var fullscreenButton = document.querySelector("#unity-fullscreen-button");
-      var warningBanner = document.querySelector("#unity-warning");
+        // State management
+        let currentModule = 0;
+        const totalModules = 6;
+        let gridSize = 30;
+        let grid = [];
+        let preference = 30;
+        let emptyPercent = 20;
+        let steps = 0;
+        let running = false;
 
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        // Progress tracking
+        function updateProgress() {
+            const progress = Math.round((currentModule / totalModules) * 100);
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = progress + '%';
+            progressFill.textContent = progress + '%';
+            progressFill.setAttribute('aria-valuenow', progress);
+
+            // Update completed modules display
+            const completed = document.getElementById('completedModules');
+            const moduleNames = [
+                'Introduction',
+                'Emergent Failure',
+                'Uncertainty Ethics',
+                'Biology of Agency',
+                'Ethical Triangulation',
+                'Conclusion'
+            ];
+            
+            let html = '';
+            for (let i = 0; i < currentModule; i++) {
+                html += `<span class="completed-module">✓ ${moduleNames[i]}</span>`;
+            }
+            completed.innerHTML = html;
         }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
+
+        // Navigation
+        function nextModule() {
+            document.getElementById(`module${currentModule}`).classList.remove('active');
+            currentModule++;
+            if (currentModule < totalModules) {
+                document.getElementById(`module${currentModule}`).classList.add('active');
+                updateProgress();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         }
-        updateBannerVisibility();
-      }
 
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
-      var config = {
-        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
-        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
-#if USE_WASM
-        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
-#endif
-#if MEMORY_FILENAME
-        memoryUrl: buildUrl + "/{{{ MEMORY_FILENAME }}}",
-#endif
-#if SYMBOLS_FILENAME
-        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
-#endif
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
-        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
-        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
-        showBanner: unityShowBanner,
-      };
+        function prevModule() {
+            if (currentModule > 0) {
+                document.getElementById(`module${currentModule}`).classList.remove('active');
+                currentModule--;
+                document.getElementById(`module${currentModule}`).classList.add('active');
+                updateProgress();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
 
-      // By default Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
+        // Schelling Simulation
+        function initializeGrid() {
+            const gridElement = document.getElementById('schellingGrid');
+            gridElement.style.gridTemplateColumns = `repeat(${gridSize}, 20px)`;
+            gridElement.innerHTML = '';
+            grid = [];
+            steps = 0;
+            
+            const totalCells = gridSize * gridSize;
+            const emptyCells = Math.floor(totalCells * (emptyPercent / 100));
+            const agentCells = totalCells - emptyCells;
+            const redCount = Math.floor(agentCells / 2);
+            
+            // Create random distribution
+            let types = Array(redCount).fill('red')
+                .concat(Array(agentCells - redCount).fill('blue'))
+                .concat(Array(emptyCells).fill('empty'));
+            
+            // Shuffle
+            for (let i = types.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [types[i], types[j]] = [types[j], types[i]];
+            }
+            
+            // Build grid
+            for (let i = 0; i < gridSize; i++) {
+                grid[i] = [];
+                for (let j = 0; j < gridSize; j++) {
+                    const idx = i * gridSize + j;
+                    grid[i][j] = types[idx];
+                    
+                    const cell = document.createElement('div');
+                    cell.className = `cell ${types[idx]}`;
+                    gridElement.appendChild(cell);
+                }
+            }
+            
+            updateStats();
+            announceToScreenReader('Grid initialized with random agent distribution');
+        }
 
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
+        function getNeighbors(i, j) {
+            const neighbors = [];
+            for (let di = -1; di <= 1; di++) {
+                for (let dj = -1; dj <= 1; dj++) {
+                    if (di === 0 && dj === 0) continue;
+                    const ni = i + di;
+                    const nj = j + dj;
+                    if (ni >= 0 && ni < gridSize && nj >= 0 && nj < gridSize) {
+                        neighbors.push(grid[ni][nj]);
+                    }
+                }
+            }
+            return neighbors;
+        }
 
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        container.className = "unity-mobile";
+        function isHappy(i, j) {
+            if (grid[i][j] === 'empty') return true;
+            
+            const neighbors = getNeighbors(i, j);
+            const nonEmpty = neighbors.filter(n => n !== 'empty');
+            if (nonEmpty.length === 0) return true;
+            
+            const similar = nonEmpty.filter(n => n === grid[i][j]).length;
+            const similarPercent = (similar / nonEmpty.length) * 100;
+            
+            return similarPercent >= preference;
+        }
 
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
+        function runOneStep() {
+            // Find unhappy agents
+            const unhappy = [];
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    if (grid[i][j] !== 'empty' && !isHappy(i, j)) {
+                        unhappy.push([i, j]);
+                    }
+                }
+            }
+            
+            if (unhappy.length === 0) {
+                announceToScreenReader('Simulation complete. All agents are satisfied.');
+                return false;
+            }
+            
+            // Find empty spaces
+            const empty = [];
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    if (grid[i][j] === 'empty') {
+                        empty.push([i, j]);
+                    }
+                }
+            }
+            
+            // Move unhappy agents
+            for (const [i, j] of unhappy) {
+                if (empty.length === 0) break;
+                
+                const randomIdx = Math.floor(Math.random() * empty.length);
+                const [ni, nj] = empty[randomIdx];
+                
+                grid[ni][nj] = grid[i][j];
+                grid[i][j] = 'empty';
+                
+                empty.splice(randomIdx, 1);
+                empty.push([i, j]);
+            }
+            
+            steps++;
+            updateGrid();
+            updateStats();
+            return true;
+        }
 
-        canvas.style.width = window.innerWidth + 'px';
-        canvas.style.height = window.innerHeight + 'px';
+        function updateGrid() {
+            const cells = document.querySelectorAll('.cell');
+            let idx = 0;
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    cells[idx].className = `cell ${grid[i][j]}`;
+                    idx++;
+                }
+            }
+        }
 
-        unityShowBanner('WebGL builds are not supported on mobile devices.');
-      } else {
-        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
+        function updateStats() {
+            document.getElementById('statSteps').textContent = steps;
+            
+            // Calculate segregation
+            let totalSegregation = 0;
+            let agentCount = 0;
+            
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    if (grid[i][j] !== 'empty') {
+                        const neighbors = getNeighbors(i, j);
+                        const nonEmpty = neighbors.filter(n => n !== 'empty');
+                        if (nonEmpty.length > 0) {
+                            const similar = nonEmpty.filter(n => n === grid[i][j]).length;
+                            totalSegregation += (similar / nonEmpty.length);
+                            agentCount++;
+                        }
+                    }
+                }
+            }
+            
+            const segregation = agentCount > 0 ? Math.round((totalSegregation / agentCount) * 100) : 0;
+            document.getElementById('statSegregation').textContent = segregation + '%';
+            
+            // Calculate unhappy
+            let unhappyCount = 0;
+            let totalAgents = 0;
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    if (grid[i][j] !== 'empty') {
+                        totalAgents++;
+                        if (!isHappy(i, j)) unhappyCount++;
+                    }
+                }
+            }
+            
+            const unhappyPercent = totalAgents > 0 ? Math.round((unhappyCount / totalAgents) * 100) : 0;
+            document.getElementById('statUnhappy').textContent = unhappyPercent + '%';
+        }
 
-        canvas.style.width = "{{{ WIDTH }}}px";
-        canvas.style.height = "{{{ HEIGHT }}}px";
-      }
+        async function runSimulation() {
+            if (running) return;
+            running = true;
+            document.getElementById('runBtn').disabled = true;
+            announceToScreenReader('Running simulation automatically');
+            
+            let canContinue = true;
+            while (canContinue && running) {
+                canContinue = runOneStep();
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            running = false;
+            document.getElementById('runBtn').disabled = false;
+        }
 
-#if BACKGROUND_FILENAME
-      canvas.style.background = "url('" + buildUrl + "/{{{ BACKGROUND_FILENAME.replace(/'/g, '%27') }}}') center / cover";
-#endif
-      loadingBar.style.display = "block";
-
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          progressBarFull.style.width = 100 * progress + "%";
-        }).then((unityInstance) => {
-          loadingBar.style.display = "none";
-          fullscreenButton.onclick = () => {
-            unityInstance.SetFullscreen(1);
-          };
-        }).catch((message) => {
-          alert(message);
+        // Slider updates
+        document.getElementById('preferenceSlider').addEventListener('input', (e) => {
+            preference = parseInt(e.target.value);
+            document.getElementById('preferenceValue').textContent = preference + '%';
         });
-      };
-      document.body.appendChild(script);
+
+        document.getElementById('emptySlider').addEventListener('input', (e) => {
+            emptyPercent = parseInt(e.target.value);
+            document.getElementById('emptyValue').textContent = emptyPercent + '%';
+        });
+
+        // Question checking
+        function checkAnswer(questionName, feedbackId) {
+            const selected = document.querySelector(`input[name="${questionName}"]:checked`);
+            const feedback = document.getElementById(feedbackId);
+            
+            if (!selected) {
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = '❌ Please select an answer first.';
+                return;
+            }
+            
+            if (selected.dataset.correct) {
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = '✅ Correct! This insight is crucial for systems thinking in ethics.';
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = '❌ Not quite. Consider how multiple perspectives might reveal different aspects of the problem. Review the reading and try again.';
+            }
+        }
+
+        // Download responses
+        function downloadResponses() {
+            const checkpoints = [
+                'checkpoint0', 'checkpoint1', 'checkpoint2', 
+                'checkpoint3', 'checkpoint4', 'checkpointFinal'
+            ];
+            
+            const labels = [
+                'Introduction: Visibility and Responsibility',
+                'Module 1: Schelling Simulation Observations',
+                'Module 2: Ensemble Thinking Application',
+                'Module 3: Biological Capacity Reflection',
+                'Module 4: Triangulation Analysis',
+                'Final Reflection'
+            ];
+            
+            let content = 'THE ETHICAL TELESCOPE - LEARNING RESPONSES\n';
+            content += '=' .repeat(50) + '\n\n';
+            
+            checkpoints.forEach((id, i) => {
+                const textarea = document.getElementById(id);
+                if (textarea && textarea.value.trim()) {
+                    content += labels[i] + '\n';
+                    content += '-'.repeat(50) + '\n';
+                    content += textarea.value.trim() + '\n\n';
+                }
+            });
+            
+            content += '\nCompleted: ' + new Date().toLocaleString();
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ethical_telescope_responses.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Screen reader announcements
+        function announceToScreenReader(message) {
+            const status = document.getElementById('simStatus');
+            status.textContent = message;
+        }
+
+        // Cone of uncertainty visualization
+        function createConeVisualization() {
+            const container = document.getElementById('coneTrajectories');
+            if (!container) return;
+            
+            const numTrajectories = 20;
+            const colors = ['#4299e1', '#48bb78', '#ed8936', '#f56565', '#9f7aea'];
+            
+            for (let i = 0; i < numTrajectories; i++) {
+                const trajectory = document.createElement('div');
+                trajectory.className = 'trajectory';
+                
+                const startX = 50;
+                const endX = 20 + Math.random() * 60;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                trajectory.style.background = `linear-gradient(to bottom, 
+                    transparent 0%, 
+                    ${color} 20%, 
+                    ${color} 80%, 
+                    transparent 100%)`;
+                trajectory.style.left = `${startX}%`;
+                trajectory.style.transform = `translateX(-50%) rotate(${(endX - startX) * 0.5}deg)`;
+                
+                container.appendChild(trajectory);
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            initializeGrid();
+            createConeVisualization();
+            updateProgress();
+            
+            // Set focus to first heading for screen readers
+            document.querySelector('h1').focus();
+        });
     </script>
-  </body>
+</body>
 </html>
